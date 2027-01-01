@@ -76,7 +76,12 @@ body {
 /* Keep the instructions on a regular text layer on mobile browsers. */
 #paper.rules-page { filter: none; }
 
-/* Render the organizer controls directly on touch screens, including landscape. */
+/* On touch screens, composite the toner over the viewport. Its surface stays
+   bounded even when the player list extends for several screens. */
+.admin-print-layer { display: none; }
 @media (pointer: coarse), (max-width: 760px) {
   #paper.admin-page { filter: none; }
+  .admin-print-layer { display: block; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
 }
+
+@media (forced-colors: active) { .admin-print-layer { display: none; } }

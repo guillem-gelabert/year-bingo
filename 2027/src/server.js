@@ -28,7 +28,14 @@ const rulesPage=files.get('/index.html').body.toString('utf8')
     '<footer class="foot"><a href="/?portada">2027.bingo</a><a href="/joc">La partida</a></footer>');
 files.set('/regles',{type:'text/html; charset=utf-8',body:rulesPage});
 const adminPage=files.get('/index.html').body.toString('utf8')
-  .replace('<main id="paper"', '<main class="admin-page" id="paper"');
+  .replace('<main id="paper"', '<main class="admin-page" id="paper"')
+  .replace('</body>', `<svg class="admin-print-layer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs><filter id="toner-transfer" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency=".73 .83" numOctaves="1" seed="7"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  4 0 0 0 -2.05"/>
+    </filter></defs>
+    <rect width="100%" height="100%" filter="url(#toner-transfer)"/>
+  </svg></body>`);
 files.set('/admin',{type:'text/html; charset=utf-8',body:adminPage});
 const screens=new Set(['/','/j/','/j','/joc']);
 async function handle(req){
