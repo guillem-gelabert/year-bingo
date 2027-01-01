@@ -75,3 +75,8 @@ body {
 
 /* Keep the instructions on a regular text layer on mobile browsers. */
 #paper.rules-page { filter: none; }
+
+/* Render the organizer controls directly on touch screens, including landscape. */
+@media (pointer: coarse), (max-width: 760px) {
+  #paper.admin-page { filter: none; }
+}

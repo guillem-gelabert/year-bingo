@@ -27,7 +27,10 @@ const rulesPage=files.get('/index.html').body.toString('utf8')
   .replace('<p>Carregant el cartó…</p>', rulesCopy.replace('<article ', '<article id="rules-copy" ') +
     '<footer class="foot"><a href="/?portada">2027.bingo</a><a href="/joc">La partida</a></footer>');
 files.set('/regles',{type:'text/html; charset=utf-8',body:rulesPage});
-const screens=new Set(['/','/j/','/j','/joc','/admin']);
+const adminPage=files.get('/index.html').body.toString('utf8')
+  .replace('<main id="paper"', '<main class="admin-page" id="paper"');
+files.set('/admin',{type:'text/html; charset=utf-8',body:adminPage});
+const screens=new Set(['/','/j/','/j','/joc']);
 async function handle(req){
   const host=req.headers.host;
   const scheme=req.headers['x-forwarded-proto']==='https'?'https':'http';
@@ -63,7 +66,7 @@ async function handle(req){
   const showPoster = url.pathname === '/' && (
     url.searchParams.has('portada') || !(await game.session(req.headers.cookie)).player
   );
-  const file = showPoster ? '/portada.html' : screens.has(url.pathname) ? '/index.html' : url.pathname==='/regles/' ? '/regles' : url.pathname;
+  const file = showPoster ? '/portada.html' : screens.has(url.pathname) ? '/index.html' : url.pathname==='/admin/' ? '/admin' : url.pathname==='/regles/' ? '/regles' : url.pathname;
   const item = files.get(file);
   if(!item)return new Response('No trobat',{status:404,headers});
   return new Response(req.method==='HEAD'?null:item.body,{headers:{...headers,'Content-Type':item.type,'Vary':'Cookie','Cache-Control':url.pathname==='/'?'private, no-store':item.type.startsWith('image/')||item.type.startsWith('font/')?'public, max-age=86400':'no-cache'}});

@@ -186,7 +186,7 @@ async function boot(){
   try{game=await api('state')}catch(e){if(e.status!==401)throw e}
   if(location.pathname==='/' && !game)return location.replace('/?portada');
   if(!game)return paint(`<article class="game-sheet access-ticket">${swallowMark}<div><h1><span class="display-ink">El teu enllaç</span></h1><p>Obre l’enllaç personal que t’ha enviat l’organitzador per entrar a la partida.</p></div></article>`);
-  if(location.pathname==='/admin'){
+  if(paper.classList.contains('admin-page')){
     if(!game.me.admin)return paint('<p>Accés reservat a l’organitzador.</p>');
     adminPlayers=await api('admin');return paint(admin());
   }
