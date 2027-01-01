@@ -1,0 +1,48 @@
+html, body, h1 {
+  margin: 0;
+  background: white;
+}
+main {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+}
+img {
+  display: block;
+  width: auto;
+  height: 100vh;
+  height: 100svh;
+  max-width: 100vw;
+  object-fit: contain;
+}
+main {
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  grid-template-columns: minmax(0, 1fr);
+}
+h1 { max-width: 100%; }
+img {
+  max-width: 100%;
+  height: calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+
+.filter-definitions { position: absolute; width: 0; height: 0; overflow: hidden; }
+main img { filter: url(#letterpress); }
+@media (forced-colors: active) {
+  main img { filter: none; }
+}
+
+/* End the printed poster immediately below the domain, retaining its original bottom rule. */
+main h1 {
+  width: min(100%, calc((100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) * 320 / 653));
+  aspect-ratio: 320 / 653;
+  position: relative;
+  overflow: hidden;
+}
+main img { width: 100%; height: auto; }
+main h1::after {
+  content: ""; position: absolute; inset: auto 0 0; height: 2.45%;
+  background: url('/art/portada.webp') center bottom / 100% auto no-repeat;
+}

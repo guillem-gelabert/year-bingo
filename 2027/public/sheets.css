@@ -1,0 +1,220 @@
+/* The game sheets use the margins and proportions of the printed originals. */
+#paper:has(> .game-sheet) {
+  max-width: 1480px;
+  padding: clamp(10px, 1.45vw, 21px) clamp(9px, 1.12vw, 17px);
+}
+.game-sheet {
+  container-type: inline-size;
+  color: #191918;
+  --rule: clamp(1.5px, .2vw, 3px) solid currentColor;
+  --perforation: clamp(3px, .4vw, 6px) dotted currentColor;
+  --copy: clamp(17px, 2.05cqw, 29px);
+  font-size: var(--copy);
+  overflow-wrap: anywhere;
+}
+.game-sheet img { object-fit: contain; }
+.game-sheet h1, .game-sheet h2 { text-transform: uppercase; }
+.game-sheet h1, .game-sheet h2, .game-sheet h3 { margin: 0; }
+.game-sheet p { line-height: 1.15; }
+.game-sheet .imprint { font-size: clamp(17px, 2.65cqw, 38px); letter-spacing: .035em; }
+.game-sheet .signed-name { font-size: 1.65em; line-height: .94; }
+.dot-rule { border-bottom: var(--perforation); flex: 1; min-width: 0; }
+.ticket-end, .result-imprint { display: flex; align-items: baseline; gap: 1cqw; }
+.ticket-end img, .result-imprint img { width: 5cqw; align-self: center; }
+.ticket-end { padding: .5cqw .4cqw .8cqw; font-size: clamp(19px, 2.95cqw, 43px); font-weight: 700; text-align: center; }
+.deadline { text-align: center; }
+.deadline b, .deadline output { display: block; line-height: 1.15; }
+.deadline output { font-weight: 700; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.editor-sheet { display: grid; grid-template-columns: 23.45fr 75.55fr; gap: 1%; align-items: stretch; }
+.edition-ad { border: var(--rule); display: flex; flex-direction: column; align-items: stretch; padding: .8cqw .72cqw 1.7cqw; min-width: 0; }
+.edition-caption { display: none; }
+.edition-art { width: 100%; height: auto; }
+.edition-ad .deadline { margin: .7cqw .4cqw 0; padding-top: 1cqw; border-top: var(--rule); }
+.edition-ad .deadline b { font-size: clamp(14px, 2.3cqw, 34px); letter-spacing: .035em; text-transform: uppercase; }
+.edition-ad .deadline output { border: var(--rule); margin-top: .7cqw; padding: .42cqw .12cqw; font-size: clamp(16px, 2.65cqw, 38px); }
+.edition-ad .imprint { text-align: center; margin: auto 0 0; padding-top: 1.35cqw; }
+.editor-ticket { display: flex; flex-direction: column; min-width: 0; border-block: var(--rule); border-inline: var(--perforation); }
+.editor-head { display: grid; grid-template-columns: minmax(0, 1fr) 28.2%; align-items: center; border-bottom: var(--perforation); padding: .65cqw .4cqw .55cqw 1.45cqw; }
+.editor-title { min-width: 0; padding-right: 1.25cqw; container-type: inline-size; }
+.editor-title h1 { font-size: 21.7cqw; line-height: 1.2; overflow: visible; }
+.editor-title h1 .display-ink { white-space: nowrap; transform: translateY(.055em) scale(.75, 1.20); }
+.editor-head .hall-mark { width: 100%; height: auto; padding-left: 1.05cqw; border-left: var(--rule); }
+.byline { display: flex; align-items: baseline; gap: .7cqw; margin: .6cqw 0 0; font-size: 6.6cqw; }
+.signature-line { flex: 1; min-width: 0; border-bottom: .105em dotted; line-height: .84; padding-left: .35em; }
+.byline .signed-name { vertical-align: baseline; }
+.entry-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-left: var(--rule); border-top: var(--rule); margin: .7cqw .7cqw 0; }
+.entry { display: flex; flex-direction: column; min-width: 0; height: 15.0cqw; padding: .4cqw 1.3cqw 1.05cqw; border-right: var(--rule); border-bottom: var(--rule); cursor: text; }
+.entry .number { font-size: clamp(20px, 2.9cqw, 42px); line-height: 1.06; }
+.entry textarea {
+  --leading: 3.26cqw;
+  width: 100%; min-width: 0; margin: auto 0 0; height: calc(3 * var(--leading)); padding: 0 .09em;
+  border: 0; border-radius: 0; resize: none; color: inherit;
+  background: repeating-linear-gradient(to bottom, transparent 0 calc(var(--leading) - 1.6px), currentColor calc(var(--leading) - 1.6px) var(--leading));
+  background-attachment: local;
+  font: 400 3.42cqw/var(--leading) "Allura", cursive;
+}
+.editor-ticket .ticket-end { margin-top: auto; }
+
+/* The ballot has a display advertisement, a voting table and a tear-off index. */
+.voting-sheet { display: grid; grid-template-columns: 21.2fr 55.8fr 21fr; gap: 1%; align-items: stretch; }
+.ballot-ad, .ballot-ticket { border: var(--rule); min-width: 0; }
+.ballot-ad { padding: .45cqw; display: grid; align-items: center; }
+.ballot-ad img { width: 100%; height: auto; }
+.ballot-ticket { display: flex; flex-direction: column; padding: .55cqw .8cqw .9cqw; }
+.ballot-ticket header { text-align: center; border-bottom: var(--rule); padding-bottom: .9cqw; }
+.ballot-ticket h1 { font-size: 7.75cqw; line-height: 1.02; }
+.ballot-ticket header p { font-size: 3.25cqw; font-weight: 700; }
+.ballot-ticket header .signed-name { font-size: 1.3em; }
+.ballot-ticket .ballot { table-layout: fixed; }
+.ballot-ticket .ballot tr { border-bottom: var(--rule); }
+.ballot-ticket .ballot thead th { padding: .5cqw 0; line-height: 1; font: 700 2cqw/1 var(--text-type); }
+.ballot-ticket .ballot thead th:not(:first-child) { width: 21%; }
+.ballot-ticket .ballot tbody th { font: 650 2.45cqw/1.13 var(--text-type); text-align: left; }
+.vote-line { display: flex; align-items: baseline; gap: 1cqw; }
+.vote-line b { font-family: var(--display-type); font-weight: 400; min-width: 1.15em; }
+.ballot-ticket .ballot td, .ballot-ticket .ballot tbody th { padding: .49cqw .45cqw; }
+.choice label { cursor: pointer; display: inline-grid; place-items: center; min-width: 44px; min-height: 44px; }
+.ballot-ticket .choice input { width: 3.6cqw; height: 3.6cqw; margin: 0; border: var(--rule); color: inherit; border-radius: 0; }
+.ballot-ticket .choice input:checked::before { font: 400 4.4cqw/.75 var(--text-type); transform: rotate(-6deg); }
+.ballot-total { text-align: center; padding-top: 2cqw; margin-top: auto; font-size: 2.65cqw; letter-spacing: .03em; }
+.own-card { margin: .8em 0; }
+.ballot-stub { border: var(--perforation); padding: .7cqw .65cqw; min-width: 0; }
+.ballot-stub .deadline { border: var(--rule); padding: .45em .2em; font-size: 1.85cqw; }
+.ballot-stub .deadline b, .ballot-stub .deadline output { display: inline; }
+.ballot-stub .deadline b::after { content: " · "; }
+.ballot-stamp { position: relative; border: var(--rule); margin: 2.8cqw 0 2.5cqw; padding: .6cqw; text-align: center; }
+.ballot-stamp::before, .ballot-stamp::after { content: ""; position: absolute; left: -.4cqw; right: -.4cqw; border-top: var(--perforation); }
+.ballot-stamp::before { top: -1.6cqw; }.ballot-stamp::after { bottom: -1.5cqw; }
+.ballot-stamp img { width: 100%; }
+.ballot-stamp p { font-size: 1.9cqw; }
+.card-index h2 { text-align: center; border-bottom: var(--rule); padding: .4em 0; font-size: clamp(20px, 2.7cqw, 38px); line-height: 1; }
+.index-links { display: flex; flex-direction: column; padding-block: .45em; }
+.index-links a { padding: .13em .42em; border: 2px solid transparent; text-decoration: none; font-size: clamp(18px, 2.15cqw, 31px); line-height: 1.17; }
+.index-links a[aria-current] { border-color: currentColor; }
+.index-links a:hover, .result-list a:hover { background: #eae9e4; }
+
+/* Once voting closes, the sealed envelope sits beside the numbered card. */
+.locked-sheet { display: grid; grid-template-columns: 13.4fr 50.3fr 35fr; gap: .65%; align-items: stretch; }
+.ledger-stub, .locked-ticket { border: var(--rule); padding: .7cqw; min-width: 0; }
+.ledger-stub { display: flex; flex-direction: column; }
+.ledger-stub .index-links a { padding-block: .5em; }
+.ledger-stub .imprint { margin-top: auto; text-align: center; border-top: var(--rule); padding-top: .2em; font-size: 2.2cqw; }
+.locked-ticket header { display: grid; grid-template-columns: 26% minmax(0,1fr); align-items: start; min-height: 25cqw; border-bottom: var(--perforation); margin-bottom: 1.3cqw; }
+.locked-caller { width: 100%; height: 26cqw; object-position: center top; }
+.locked-ticket h1 { font-size: 6.15cqw; line-height: 1.05; margin: .35cqw 0 .8cqw; }
+.locked-mark { display: flex; align-items: center; gap: .7cqw; text-transform: uppercase; }
+.locked-mark img { width: 31%; }
+.locked-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); list-style: none; margin: 0; padding: 0; border-top: var(--rule); border-left: var(--rule); }
+.locked-grid li { display: flex; flex-direction: column; align-items: center; gap: .3cqw; min-height: 14.1cqw; padding: .6cqw .7cqw; border-bottom: var(--rule); border-right: var(--rule); text-align: center; line-height: 1.12; font-size: 2.3cqw; }
+.locked-grid .number { font-size: 3.65cqw; }
+.envelope { align-self: center; text-align: center; padding: 1.5cqw; }
+.envelope img { width: 100%; }
+.envelope h2 { margin: 2cqw 0; border-bottom: var(--rule); padding-bottom: .12em; font-size: 6.55cqw; line-height: 1.14; }
+.envelope p { font-size: 2.85cqw; }
+
+/* At reveal, the selected number connects the two halves of the ticket. */
+.results-ticket { display: grid; grid-template-columns: 48fr 52fr; border: var(--rule); }
+.result-card, .result-slip { min-width: 0; display: flex; flex-direction: column; padding: 1.15cqw 1.6cqw 1.7cqw; }
+.result-card { position: relative; border-right: var(--perforation); }
+.result-card::after { content: ""; background: url('/art/scissors.webp') center/contain no-repeat; position: absolute; top: .25cqw; right: -1.45cqw; width: 2.7cqw; height: 2.7cqw; transform: rotate(90deg); }
+.result-card h2, .result-slip header { border-bottom: clamp(3px,.45vw,6px) solid; }
+.result-card h2 { font-size: 7.1cqw; line-height: 1.22; }
+.result-list { list-style: none; margin: 2.2cqw 0; padding: 0; }
+.result-list li { border: var(--rule); }
+.result-list li+li { border-top: 0; }
+.result-list a { display: grid; grid-template-columns: 15% minmax(0,1fr); align-items: stretch; min-height: 5.05cqw; color: inherit; text-decoration: none; font-size: 2.9cqw; line-height: 1.15; }
+.result-list a>b { display: grid; place-items: center; border-right: var(--rule); font: 400 3.4cqw/1 var(--display-type); }
+.result-list a>b span { padding: .03em .28em; }
+.result-list a[aria-current] b span { outline: 2px solid; border-radius: 55% 47% 51% 41%; transform: rotate(-9deg); }
+.result-list a>span { align-self: center; padding: .14em .38em; }
+.result-imprint { margin-top: auto; font-size: 2.65cqw; }
+.result-slip header { display: flex; align-items: center; gap: 1cqw; margin-bottom: 3cqw; }
+.result-slip header h1 { flex: 1; min-width: 0; font-size: 9.8cqw; }
+.result-slip header img { width: 31%; }
+.result-slip .result-prediction, .vote-group h3 { font: 700 5.15cqw/1.05 var(--text-type); text-transform: none; }
+.vote-group { margin-top: 3.2cqw; }
+.vote-group h3 { font-size: 3.9cqw; }
+.vote-group p { margin-top: .3cqw; font-size: 3cqw; font-weight: 550; }
+.card-value { border-top: .22em double; padding-top: .32em; margin-top: auto; text-align: center; font-size: 5cqw; font-weight: 700; font-style: italic; }
+.vote-group:last-of-type { margin-bottom: 2.5cqw; }
+.results-register { display: grid; grid-template-columns: minmax(160px,1fr) 3fr; align-items: start; gap: 3cqw; margin-top: 2cqw; }
+.results-register .card-index { border: var(--rule); padding: .4em; }
+.resolution { display: flex; align-items: center; flex-wrap: wrap; gap: .4em 1.5em; border-bottom: var(--rule); padding: .6em 0; }
+.resolution select { margin-left: .35em; color: inherit; background: transparent; border: 1px solid; }
+.access-ticket { display: flex; align-items: center; gap: 2rem; max-width: 720px; margin: 11vh auto; padding: 1.35rem; border: var(--rule); border-inline-end: var(--perforation); }
+.access-ticket img { width: 26%; height: auto; }
+.access-ticket h1 { font-size: clamp(34px,6vw,72px); }
+.access-ticket p { max-width: 32ch; font-size: 1.3rem; margin-top: .55em; }
+
+@media (max-width: 760px) {
+  .game-sheet { --rule: 2px solid currentColor; --perforation: 3px dotted currentColor; }
+  .editor-sheet { display: flex; flex-direction: column; gap: 8px; }
+  .edition-ad { flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 10px; }
+  .game-sheet .edition-art { width: 50px; height: 76px; object-fit: cover; object-position: center 17%; }
+  .edition-caption { display: block; margin-right: auto; font: 400 clamp(17px, 4cqw, 27px)/1 var(--display-type); text-transform: uppercase; }
+  .edition-ad .deadline { margin: 0; padding: 0; border: 0; }
+  .edition-ad .deadline output { padding: 2px 10px; }
+  .edition-ad .imprint { display: none; }
+  .editor-head { padding: 1cqw 1cqw 1cqw 2cqw; }
+  .entry-grid { margin: 1.4cqw 1.4cqw 0; }
+  .entry { height: auto; padding: 1cqw 1.5cqw 1.6cqw; }
+  .entry textarea { --leading: max(28px, 4.5cqw); font-size: max(24px, 4.8cqw); margin-top: 3px; }
+  .editor-ticket .ticket-end { padding: 1.2cqw 1cqw; }
+  .voting-sheet { grid-template-columns: minmax(0,1fr) 150px; gap: 8px; }
+  .ballot-ad { display: none; }
+  .ballot-ticket header p { font-size: 24px; }
+  .ballot-ticket .ballot thead th { font-size: 14px; }
+  .ballot-ticket .ballot tbody th { font-size: 18px; }
+  .ballot-ticket .ballot thead th:not(:first-child) { width: max(66px, 21%); }
+  .ballot-ticket .choice input { width: 24px; height: 24px; }
+  .ballot-ticket .choice input:checked::before { font-size: 31px; }
+  .ballot-total, .ballot-stub .deadline, .ballot-stamp p { font-size: 18px; }
+  .ballot-ticket { padding: 9px; }
+  .result-list a, .locked-grid li { font-size: max(16px, 2.5cqw); }
+  .vote-group p,.resolution { font-size: max(17px, 3cqw); }
+}
+@media (max-width: 580px) {
+  .voting-sheet, .locked-sheet, .results-register { display: flex; flex-direction: column; gap: 10px; }
+  .ballot-stub { order: -1; display: grid; grid-template-columns: 90px minmax(0,1fr); gap: 6px; padding: 8px; }
+  .ballot-stamp { display: none; }
+  .ballot-stub .deadline { align-self: start; padding: .35em .15em; }
+  .ballot-stub .deadline b, .ballot-stub .deadline output { display: block; }
+  .ballot-stub .deadline b::after { content: none; }
+  .card-index h2 { font-size: 20px; padding: .18em; text-align: left; }
+  .index-links { flex-direction: row; flex-wrap: wrap; padding: .2em 0; }
+  .index-links a, .ledger-stub .index-links a { font-size: 16px; padding: .28em; }
+  .ballot-ticket h1 { font-size: 13.15cqw; }
+  .ballot-total { padding: 16px 0 5px; }
+  .ledger-stub .imprint { display: none; }
+  .locked-caller { height: 35cqw; }
+  .locked-ticket h1 { font-size: 10.3cqw; }
+  .locked-grid .number { font-size: 25px; }
+  .locked-grid li { min-height: 100px; padding: 7px 4px; }
+  .envelope { display: grid; grid-template-columns: 30% 1fr; gap: 3px 12px; align-items: center; align-self: stretch; border-block: var(--perforation); padding: 9px; }
+  .envelope img { grid-row: span 2; }
+  .envelope h2 { margin: 0; font-size: 9cqw; }
+  .envelope p { font-size: 18px; }
+  .results-ticket { display: flex; flex-direction: column; }
+  .result-card, .result-slip { padding: 10px; }
+  .result-card { border-right: 0; border-bottom: var(--perforation); }
+  .result-card::after { display: none; }
+  .result-card h2 { font-size: 11cqw; }
+  .result-list a { min-height: 36px; font-size: 19px; }
+  .result-list a>b { font-size: 21px; }
+  .result-imprint { font-size: 18px; }
+  .result-slip header h1 { font-size: 16cqw; }
+  .result-slip header img { width: 19%; }
+  .result-slip .result-prediction { font-size: 28px; }
+  .vote-group h3, .card-value { font-size: 24px; }
+  .card-value { margin-top: 15px; }
+  .results-register>* { width: 100%; }
+  .access-ticket { gap: 12px; padding: 12px; margin-top: 5vh; }
+}
+@media (forced-colors: active) {
+  .entry textarea { border-bottom: 1px solid; }
+  .index-links a:not([aria-current]) { border-color: transparent; }
+}
+
+.invite-preview { width: min(100%, 420px); height: auto; margin-top: 14px; }

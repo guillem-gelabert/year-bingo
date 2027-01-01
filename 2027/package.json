@@ -1,0 +1,1 @@
+{"name":"bingo-de-lany-2027","private":true,"version":"1.0.0","type":"module","engines":{"node":">=24.0.0"},"scripts":{"start":"node src/server.js"},"dependencies":{"@napi-rs/canvas":"1.2.1"}}
