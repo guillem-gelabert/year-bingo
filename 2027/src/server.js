@@ -28,6 +28,7 @@ const rulesPage=files.get('/index.html').body.toString('utf8')
     '<footer class="foot"><a href="/?portada">2027.bingo</a><a href="/joc">La partida</a></footer>');
 files.set('/regles',{type:'text/html; charset=utf-8',body:rulesPage});
 const adminPage=files.get('/index.html').body.toString('utf8')
+  .replace('<title>2027.bingo · El bingo de l’any</title>', '<title>Administració · 2027.bingo</title>')
   .replace('<main id="paper"', '<main class="admin-page" id="paper"')
   .replace('</body>', `<svg class="admin-print-layer" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <defs><filter id="toner-transfer" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
