@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "dotenv": "^17.2.3",
-    "drizzle-orm": "^0.45.1",
+    "drizzle-orm": "^0.45.4",
     "h3-session": "^0.2.5",
     "nuxt": "^4.2.2",
     "mysql2": "^3.11.5",
