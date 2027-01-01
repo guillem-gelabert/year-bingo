@@ -3,7 +3,7 @@
   "type": "module",
   "private": true,
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "^24.15.0 || >=26.0.0"
   },
   "scripts": {
     "build": "nuxt build",
@@ -24,7 +24,7 @@
     "dotenv": "^17.2.3",
     "drizzle-orm": "^0.45.1",
     "h3-session": "^0.2.5",
-    "nuxt": "^4.2.2",
+    "nuxt": "^4.7.1",
     "mysql2": "^3.11.5",
     "tsx": "^4.19.2",
     "vue": "^3.5.26",
@@ -35,5 +35,22 @@
     "@playwright/test": "^1.57.0",
     "@types/node": "^25.0.3",
     "drizzle-kit": "^0.31.8"
+  },
+  "overrides": {
+    "@mapbox/node-pre-gyp": {
+      "tar": "8.2.4"
+    },
+    "@vercel/nft": {
+      "glob": "15.0.21"
+    },
+    "readdir-glob": {
+      "minimatch": "11.0.33"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    },
+    "tailwind-config-viewer": {
+      "koa": "3.3.1"
+    }
   }
 }

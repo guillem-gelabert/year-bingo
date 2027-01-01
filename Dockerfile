@@ -1,7 +1,4 @@
-# Pinned Node version so Nuxt 4.x + Vite 7.x engine requirements are satisfied.
-# (Nuxt requires: ^20.19.0 || >=22.12.0)
-
-FROM node:22.13.1-bookworm-slim AS build
+FROM node:24-bookworm-slim AS build
 WORKDIR /app
 
 # Install deps first (better layer caching).
@@ -18,7 +15,7 @@ RUN npm run postinstall
 RUN npm run build
 
 # Runtime image
-FROM node:22.13.1-bookworm-slim AS runner
+FROM node:24-bookworm-slim AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 
