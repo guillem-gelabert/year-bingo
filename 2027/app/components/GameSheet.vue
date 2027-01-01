@@ -18,7 +18,7 @@ useHead({
       </template>
       <template v-else-if="editor">
         <EditorSheet :state="editor" />
-        <footer class="foot"><a href="/?portada">2027.bingo</a><a href="/regles">Com s’hi juga</a><a href="/joc">La partida</a><a v-if="editor.me.admin" href="/admin">Administració</a><button id="logout">Surt</button></footer>
+        <footer class="foot"><a href="/?portada">2027.bingo</a><a href="/joc">La partida</a><a v-if="editor.me.admin" href="/admin">Administració</a><button id="logout">Surt</button></footer>
       </template>
       <p v-else>Carregant el cartó…</p>
     </main>

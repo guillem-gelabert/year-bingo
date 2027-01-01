@@ -14,7 +14,7 @@ async function api(path, data){
   return body;
 }
 function footer(){
-  return `<footer class="foot"><a href="/?portada">2027.bingo</a><a href="/regles">Com s’hi juga</a>${game?'<a href="/joc">La partida</a>':''}${game?.me.admin?'<a href="/admin">Administració</a>':''}${game?'<button id="logout">Surt</button>':''}</footer>`;
+  return `<footer class="foot"><a href="/?portada">2027.bingo</a>${game?'<a href="/joc">La partida</a>':''}${game?.me.admin?'<a href="/admin">Administració</a>':''}${game?'<button id="logout">Surt</button>':''}</footer>`;
 }
 
 const frameTime = (label, date) => `<div class="deadline"><b>${label}</b><output data-clock="${esc(date)}"></output></div>`;
