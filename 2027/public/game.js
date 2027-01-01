@@ -21,35 +21,6 @@ const frameTime = (label, date) => `<div class="deadline"><b>${label}</b><output
 const rowsFor = id => game.squares.filter(s => s.author === id && s.text.trim());
 const cardName = () => esc(game.players.find(p => p.id === focusId)?.name);
 const swallowMark = '<img class="hall-mark" src="/art/swallow.webp" alt="" width="190" height="195">';
-const ticketEnd = content => `<div class="ticket-end"><span class="dot-rule"></span>${content}<span class="dot-rule"></span>${image('scissors')}</div>`;
-
-function editor() {
-  const cells = Array.from({length: 9}, (_, i) => {
-    const n = i + 1;
-    const text = game.squares.find(s => s.n === n)?.text;
-    return `<label class="entry"><span class="number">${n}</span><textarea data-n="${n}" aria-label="Predicció ${n}" maxlength="500" rows="3">${esc(text)}</textarea></label>`;
-  }).join('');
-  return `<div class="game-sheet editor-sheet">
-    <aside class="edition-ad">
-      <img class="edition-art" srcset="/art/private-edition-small.webp 150w, /art/private-edition.webp 316w" sizes="(max-width: 760px) 50px, min(22vw, 316px)" src="/art/private-edition.webp" width="316" height="767" alt="Edició privada">
-      <span class="edition-caption" aria-hidden="true">Edició<br>privada</span>
-      ${frameTime('Temps per editar', game.times.edit)}
-      <b class="imprint">2027.bingo</b>
-    </aside>
-    <section class="editor-ticket">
-      <header class="editor-head">
-        <div class="editor-title">
-          <h1><span class="display-ink">El meu cartó</span></h1>
-          <p class="byline"><b>Nom:</b> <span class="signature-line"><span class="signed-name">${esc(game.me.name)}</span></span></p>
-        </div>
-        ${swallowMark}
-      </header>
-      <div class="entry-grid">${cells}</div>
-      ${ticketEnd('<span id="saved" role="status"></span>')}
-    </section>
-  </div>`;
-}
-
 function playerIndex(title = 'Els cartons') {
   return `<nav aria-label="Índex de cartons" class="card-index">
     <h2><span class="display-ink">${title}</span></h2>
@@ -179,6 +150,7 @@ async function boot(){
     const preview=location.pathname.split('/')[2];
     if(token){await api('join',{token,preview});location.replace('/joc');return}
   }
+  if(paper.querySelector('.editor-sheet')){saveStatus();clock();return}
   if(document.querySelector('#rules-copy')){
     try{game=await api('state')}catch{return}
     paper.querySelector('footer').outerHTML=footer();return;
@@ -193,7 +165,8 @@ async function boot(){
   const requested=Number(query.get('carto'));
   focusId=game.players.find(p=>p.id===requested)?.id ?? (game.phase==='vote'?game.players.find(p=>p.id!==game.me.id)?.id:game.me.id) ?? game.me.id;
   selected=Number(query.get('casella'));
-  paint(({edit:editor,vote:renderVote,locked:locked,reveal:revealed})[game.phase]());
+  if(game.phase==='edit')return location.replace('/joc');
+  paint(({vote:renderVote,locked:locked,reveal:revealed})[game.phase]());
   if(game.phase==='locked'){const left=Date.parse(game.times.reveal)-Date.now();if(left>0 && left<2147483647)timer=setTimeout(()=>location.reload(),left+150)}
 }
 paper.addEventListener('change',async e=>{

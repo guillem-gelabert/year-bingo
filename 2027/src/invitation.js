@@ -1,42 +1,13 @@
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import {letterpress} from '../shared/letterpress.js';
 
-const asset = path => fileURLToPath(new URL('../public/' + path, import.meta.url));
-const site = 'https://2027.bingo';
+const asset = path => resolve(process.cwd(),'public',path);
 const ink = '#1d1c19';
-const description = 'El teu cartó per al bingo de l’any.';
-const xml = value => value.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-export function invitationPage(shell, participant) {
-  const { slug, name } = participant;
-  const title = xml('Cartó de ' + name + ' · 2027.bingo');
-  const alt = xml('Invitació personal per a ' + name);
-  const image = site + '/cards/' + slug + '.png?v=3';
-  const head = `<title>${title}</title>
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="2027.bingo">
-<meta property="og:locale" content="ca_ES">
-<meta property="og:title" content="${title}">
-<meta property="og:description" content="${description}">
-<meta property="og:url" content="${site}/j/${slug}">
-<meta property="og:image" content="${image}">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="${alt}">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${title}">
-<meta name="twitter:description" content="${description}">
-<meta name="twitter:image" content="${image}">
-<meta name="twitter:image:alt" content="${alt}">`;
-  return shell.replace(/<title>.*?<\/title>/, () => head);
-}
-
 for (const font of ['allura','francoisone','archivonarrow']) {
   GlobalFonts.registerFromPath(asset('fonts/' + font + '.woff2'), font);
 }
-const [caller, stamp, scissors, grain] = await Promise.all(
+const artwork = Promise.all(
   ['caller.webp','hall-mark.webp','scissors.webp','grain.png'].map(name => loadImage(asset('art/' + name)))
 );
 
@@ -63,8 +34,7 @@ function sign(ctx, name) {
 }
 
 // Rasterize the same ink filter used by the HTML sheets into the shared PNG.
-const sheet = readFileSync(asset('index.html'), 'utf8');
-const letterpress = sheet.match(/<filter id="letterpress"[^>]*>[\s\S]*?<\/filter>/)[0];
+
 async function printCard(canvas) {
   const plate = (await canvas.encode('png')).toString('base64');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="630">
@@ -79,6 +49,7 @@ async function printCard(canvas) {
 const cachedCards = new Map();
 export async function invitationPng({slug, name}) {
   if (cachedCards.has(slug)) return cachedCards.get(slug);
+  const [caller,stamp,scissors,grain] = await artwork;
   const canvas = createCanvas(1200,630);
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#fdfcf8';

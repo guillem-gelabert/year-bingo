@@ -1,0 +1,1 @@
+<template><GameSheet admin /></template>
