@@ -51,7 +51,7 @@ export class BingoGame {
     const saved=this.rows('SELECT text FROM squares WHERE author=? AND n=?',player,n)[0];
     if(typeof text!=='string' || !text.trim() || saved?.text!==text)return deny(409,'La predicció ha canviat.');
     const hash=await digest(JSON.stringify([reviewModel, instructions, text]));
-    const cached=this.rows('SELECT question,likelihood FROM prediction_reviews WHERE author=? AND n=? AND text_hash=?',player,n,hash)[0];
+    const cached=this.rows('SELECT question AS wordingHint,likelihood FROM prediction_reviews WHERE author=? AND n=? AND text_hash=?',player,n,hash)[0];
     if(cached)return reply(cached);
     if(!this.env.OPENAI_API_KEY)return deny(503,'Revisió no disponible.');
     const id=player+'/'+n+'/'+hash;
@@ -67,7 +67,7 @@ export class BingoGame {
     const request=assessPrediction(text,this.env.OPENAI_API_KEY).then(result=>{
       this.run(`INSERT OR REPLACE INTO prediction_reviews(author,n,text_hash,ambiguous,likelihood,question)
         SELECT author,n,?,?,?,? FROM squares WHERE author=? AND n=? AND text=?`,
-        hash,Number(Boolean(result.question)),result.likelihood,result.question,player,n,text);
+        hash,Number(Boolean(result.wordingHint)),result.likelihood,result.wordingHint,player,n,text);
       return reply(result);
     }).catch(()=>deny(503,'Revisió no disponible.')).finally(()=>this.reviewRequests.delete(id));
     this.reviewRequests.set(id,request);

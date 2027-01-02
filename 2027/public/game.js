@@ -124,7 +124,7 @@ function queueReview(field,delay=1800){
       const review=await api('review',{n,text});
       if(field.value!==text)return;
       const lines=[];
-      if(review.question)lines.push('Durà lió. '+review.question);
+      if(review.wordingHint)lines.push(review.wordingHint);
       if(review.likelihood==='high')lines.push('vas sobre segur');
       if(review.likelihood==='low')lines.push('jugues fort tu eh');
       feedback.textContent=lines.join('\n');
