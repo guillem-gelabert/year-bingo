@@ -38,6 +38,9 @@ export class BingoGame {
         BEGIN INSERT INTO invite_previews(player,slug) VALUES(NEW.id,lower(hex(randomblob(16)))); END;
       INSERT INTO invite_previews(player,slug)
         SELECT id,lower(hex(randomblob(16))) FROM players WHERE admin=0 AND id NOT IN (SELECT player FROM invite_previews);`);
+    if(!this.rows('PRAGMA table_info(prediction_reviews)').some(column=>column.name==='question')){
+      this.sql.exec('ALTER TABLE prediction_reviews ADD COLUMN question TEXT');
+    }
   }
   rows(query,...args){return this.sql.prepare(query).all(...args)}
   run(query,...args){return this.sql.prepare(query).run(...args)}
@@ -48,8 +51,8 @@ export class BingoGame {
     const saved=this.rows('SELECT text FROM squares WHERE author=? AND n=?',player,n)[0];
     if(typeof text!=='string' || !text.trim() || saved?.text!==text)return deny(409,'La predicció ha canviat.');
     const hash=await digest(JSON.stringify([reviewModel, instructions, text]));
-    const cached=this.rows('SELECT ambiguous,likelihood FROM prediction_reviews WHERE author=? AND n=? AND text_hash=?',player,n,hash)[0];
-    if(cached)return reply({ambiguous:Boolean(cached.ambiguous),likelihood:cached.likelihood});
+    const cached=this.rows('SELECT question,likelihood FROM prediction_reviews WHERE author=? AND n=? AND text_hash=?',player,n,hash)[0];
+    if(cached)return reply(cached);
     if(!this.env.OPENAI_API_KEY)return deny(503,'Revisió no disponible.');
     const id=player+'/'+n+'/'+hash;
     if(this.reviewRequests.has(id))return (await this.reviewRequests.get(id)).clone();
@@ -62,9 +65,9 @@ export class BingoGame {
     if(window.count>=24)return deny(429,'Torna-ho a provar més tard.');
     window.count++;
     const request=assessPrediction(text,this.env.OPENAI_API_KEY).then(result=>{
-      this.run(`INSERT OR REPLACE INTO prediction_reviews(author,n,text_hash,ambiguous,likelihood)
-        SELECT author,n,?,?,? FROM squares WHERE author=? AND n=? AND text=?`,
-        hash,Number(result.ambiguous),result.likelihood,player,n,text);
+      this.run(`INSERT OR REPLACE INTO prediction_reviews(author,n,text_hash,ambiguous,likelihood,question)
+        SELECT author,n,?,?,?,? FROM squares WHERE author=? AND n=? AND text=?`,
+        hash,Number(Boolean(result.question)),result.likelihood,result.question,player,n,text);
       return reply(result);
     }).catch(()=>deny(503,'Revisió no disponible.')).finally(()=>this.reviewRequests.delete(id));
     this.reviewRequests.set(id,request);
