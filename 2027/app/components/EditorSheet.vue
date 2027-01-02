@@ -4,8 +4,10 @@ defineProps({state:{type:Object,required:true}})
 <template>
 <div class="game-sheet editor-sheet">
     <aside class="edition-ad">
-      <img class="edition-art" srcset="/art/private-edition-small.webp 150w, /art/private-edition.webp 316w" sizes="(max-width: 760px) 50px, min(22vw, 316px)" src="/art/private-edition.webp" width="316" height="767" alt="Edició privada">
-      <span class="edition-caption" aria-hidden="true">Edició<br>privada</span>
+      <div class="edition-poster">
+        <img class="edition-art" srcset="/art/private-edition-small.webp 150w, /art/private-edition.webp 316w" sizes="(max-width: 760px) 50px, min(22vw, 316px)" src="/art/private-edition.webp" width="316" height="767" alt="">
+        <span class="edition-caption" lang="es">HAGÁN<br>JUEGO</span>
+      </div>
       <div class="deadline"><b>Temps per editar</b><output :data-clock="state.times.edit"></output></div>
       <b class="imprint">2027.bingo</b>
     </aside>
