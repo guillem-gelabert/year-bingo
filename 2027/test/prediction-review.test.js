@@ -8,15 +8,12 @@ test('review is private, cached by saved text, and independent from scoring',asy
     EDIT_LOCK:'2098-01-01',VOTE_LOCK:'2098-02-01',REVEAL:'2098-12-01'
   });
   t.after(()=>game.sql.close());
-  let probability=85,hint='Quantes victòries?',available=true;
+  let probability=85,hint='meaning',available=true;
   const provider=t.mock.method(globalThis,'fetch',async(url,init)=>{
     assert.equal(url,'https://api.openai.com/v1/responses');
     const sent=JSON.parse(init.body);
     assert.equal(sent.store,false);
     assert.equal(sent.model,'gpt-6.1-terra');
-    const pattern=new RegExp(sent.text.format.schema.properties.hint.anyOf[0].pattern);
-    assert.ok(pattern.test('Han de passar totes dues?'));
-    assert.ok(!pattern.test('x'.repeat(32)+'?'));
     assert.equal(typeof sent.input,'string');
     return available?Response.json({status:'completed',output:[{content:[{type:'output_text',text:JSON.stringify({hint,probability})}]}]}):new Response('',{status:503});
   });
@@ -31,17 +28,17 @@ test('review is private, cached by saved text, and independent from scoring',asy
   await post('square',{n:1,text},owner);
   assert.equal((await review(admin)).status,409);
   assert.equal(provider.mock.callCount(),0);
-  assert.deepEqual(await (await review()).json(),{wordingHint:'Durà lió. '+hint,likelihood:'high'});
-  assert.deepEqual(await (await review()).json(),{wordingHint:'Durà lió. '+hint,likelihood:'high'});
+  assert.deepEqual(await (await review()).json(),{wordingHint:'Durà lió. Què hi compta?',probabilityHint:'vas sobre segur',likelihood:'high'});
+  assert.deepEqual(await (await review()).json(),{wordingHint:'Durà lió. Què hi compta?',probabilityHint:'vas sobre segur',likelihood:'high'});
   assert.equal(provider.mock.callCount(),1);
-  hint='això són dues coses';text='Nevarà i guanyarem Eurovisió.';
+  hint='double';text='Nevarà i guanyarem Eurovisió.';
   await post('square',{n:1,text},owner);
-  assert.deepEqual(await (await review()).json(),{wordingHint:hint,likelihood:'high'});
+  assert.deepEqual(await (await review()).json(),{wordingHint:'això són dues coses',probabilityHint:'vas sobre segur',likelihood:'high'});
   hint=null;
   for(const [value,likelihood] of [[15,'low'],[16,'middle'],[84,'middle'],[null,'unknown']]){
     probability=value;text='Prova '+likelihood+' '+value;
     await post('square',{n:1,text},owner);
-    assert.deepEqual(await (await review()).json(),{wordingHint:null,likelihood});
+    assert.deepEqual(await (await review()).json(),{wordingHint:null,probabilityHint:likelihood==='low'?'jugues fort tu eh':null,likelihood});
   }
   available=false;text='Una altra predicció.';
   assert.equal((await post('square',{n:1,text},owner)).status,200);
@@ -50,4 +47,15 @@ test('review is private, cached by saved text, and independent from scoring',asy
   game.env.EDIT_LOCK='2000-01-01';
   assert.equal((await review()).status,403);
   assert.equal(game.rows('SELECT * FROM votes').length,0);
+});
+
+test('every feedback line is distinct across all nine squares and categories',async()=>{
+  const {wordingCategories,boardFeedback}=await import('../src/feedback.js');
+  const lines=[];
+  for(let n=1;n<=9;n++){
+    for(const category of wordingCategories)lines.push(boardFeedback(n,category,'middle').wordingHint);
+    for(const likelihood of ['low','high'])lines.push(boardFeedback(n,null,likelihood).probabilityHint);
+  }
+  assert.ok(lines.every(line=>typeof line==='string' && line.trim()));
+  assert.equal(new Set(lines).size,54);
 });

@@ -125,8 +125,7 @@ function queueReview(field,delay=1800){
       if(field.value!==text)return;
       const lines=[];
       if(review.wordingHint)lines.push(review.wordingHint);
-      if(review.likelihood==='high')lines.push('vas sobre segur');
-      if(review.likelihood==='low')lines.push('jugues fort tu eh');
+      if(review.probabilityHint)lines.push(review.probabilityHint);
       feedback.textContent=lines.join('\n');
     }catch{/* Review is optional. Leaving the field retries without interrupting autosave. */}
   },delay));
