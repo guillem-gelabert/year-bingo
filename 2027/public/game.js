@@ -111,25 +111,6 @@ function saveStatus(){
   label.textContent=total+' de 9 · '+(failed?'Error en desar':pending.size||saving?'Desant…':'Desat');
   if(failed){const retry=document.createElement('button');retry.textContent='Torna-ho a provar';retry.onclick=flush;label.append(' ',retry)}
 }
-const reviewTimers=new Map();
-function queueReview(field,delay=1800){
-  const n=Number(field.dataset.n), text=field.value;
-  const feedback=document.getElementById('review-'+n);
-  if(!feedback)return;
-  clearTimeout(reviewTimers.get(n));
-  if(!text.trim())return;
-  reviewTimers.set(n,setTimeout(async ()=>{
-    if(field.value!==text || pending.has(n))return;
-    try{
-      const review=await api('review',{n,text});
-      if(field.value!==text)return;
-      const lines=[];
-      if(review.wordingHint)lines.push(review.wordingHint);
-      if(review.probabilityHint)lines.push(review.probabilityHint);
-      feedback.textContent=lines.join('\n');
-    }catch{/* Review is optional. Leaving the field retries without interrupting autosave. */}
-  },delay));
-}
 async function flush(){
   if(saving)return;
   saving=true;failed=false;
@@ -137,11 +118,7 @@ async function flush(){
     while(pending.size){
       const [n,text]=pending.entries().next().value;
       await api('square',{n,text});
-      if(pending.get(n)===text){
-        pending.delete(n);
-        const field=paper.querySelector('textarea[data-n="'+n+'"]');
-        if(field)queueReview(field);
-      }
+      if(pending.get(n)===text)pending.delete(n);
     }
   }catch(e){failed=true;messages(e.message)}
   finally{saving=false;saveStatus()}
@@ -149,12 +126,10 @@ async function flush(){
 window.addEventListener('beforeunload',e=>{if(pending.size){e.preventDefault();e.returnValue=''}});
 paper.addEventListener('input',e=>{
   if(e.target.matches('textarea[data-n]')){
-    const feedback=document.getElementById('review-'+e.target.dataset.n);
-    if(feedback)feedback.textContent='';
     pending.set(Number(e.target.dataset.n),e.target.value);failed=false;saveStatus();clearTimeout(saveTimer);saveTimer=setTimeout(flush,300);
   }
 });
-paper.addEventListener('focusout',e=>{if(e.target.matches('textarea[data-n]')){void flush();queueReview(e.target)}});
+paper.addEventListener('focusout',e=>{if(e.target.matches('textarea[data-n]'))void flush()});
 function paint(content){paper.innerHTML=content+footer();saveStatus();clock()}
 function clock(){
   clearTimeout(timer);
@@ -175,11 +150,7 @@ async function boot(){
     const preview=location.pathname.split('/')[2];
     if(token){await api('join',{token,preview});location.replace('/joc');return}
   }
-  if(paper.querySelector('.editor-sheet')){
-    saveStatus();clock();
-    if(paper.querySelector('[data-reviews="on"]'))paper.querySelectorAll('textarea[data-n]').forEach((field,i)=>queueReview(field,500+i*250));
-    return;
-  }
+  if(paper.querySelector('.editor-sheet')){saveStatus();clock();return}
   if(document.querySelector('#rules-copy')){
     try{game=await api('state')}catch{return}
     paper.querySelector('footer').outerHTML=footer();return;

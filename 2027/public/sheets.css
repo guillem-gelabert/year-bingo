@@ -218,8 +218,3 @@
 }
 
 .invite-preview { width: min(100%, 420px); height: auto; margin-top: 14px; }
-
-.prediction-feedback:empty { display: none; }
-.prediction-feedback { white-space: pre-line; line-height: 1.15; font-size: clamp(14px, 1.3cqw, 19px); margin-top: .4em; }
-.entry:has(.prediction-feedback:not(:empty)) { height: auto; min-height: 15cqw; }
-.review-credit { padding: .5em 1em; font-size: 14px; text-align: center; }

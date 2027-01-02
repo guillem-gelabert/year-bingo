@@ -1,5 +1,3 @@
-import {boardFeedback} from './feedback.js';
-import {assessPrediction, instructions, reviewModel} from './prediction-review.js';
 import { DatabaseSync } from "node:sqlite";
 
 export const headers = {
@@ -25,54 +23,22 @@ async function digest(value) {
 export class BingoGame {
   constructor(file,env) {
     this.env=env;
-    this.reviewRequests=new Map();
-    this.reviewWindows=new Map();
     this.sql=new DatabaseSync(file);
     this.sql.exec('PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;');
     this.sql.exec(`CREATE TABLE IF NOT EXISTS players(id INTEGER PRIMARY KEY, name TEXT NOT NULL COLLATE NOCASE UNIQUE, invite TEXT NOT NULL UNIQUE, admin INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS sessions(hash TEXT PRIMARY KEY, player INTEGER NOT NULL, expires INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS squares(author INTEGER NOT NULL, n INTEGER NOT NULL, text TEXT NOT NULL, outcome TEXT NOT NULL DEFAULT 'pending', PRIMARY KEY(author,n));
       CREATE TABLE IF NOT EXISTS votes(author INTEGER NOT NULL,n INTEGER NOT NULL,voter INTEGER NOT NULL,choice TEXT NOT NULL,PRIMARY KEY(author,n,voter));
-      CREATE TABLE IF NOT EXISTS prediction_reviews(author INTEGER NOT NULL,n INTEGER NOT NULL,text_hash TEXT NOT NULL,ambiguous INTEGER NOT NULL,likelihood TEXT NOT NULL,PRIMARY KEY(author,n));
       CREATE TABLE IF NOT EXISTS invite_previews(player INTEGER PRIMARY KEY REFERENCES players(id), slug TEXT NOT NULL UNIQUE);
       CREATE TRIGGER IF NOT EXISTS create_invite_preview AFTER INSERT ON players WHEN NEW.admin=0
         BEGIN INSERT INTO invite_previews(player,slug) VALUES(NEW.id,lower(hex(randomblob(16)))); END;
       INSERT INTO invite_previews(player,slug)
         SELECT id,lower(hex(randomblob(16))) FROM players WHERE admin=0 AND id NOT IN (SELECT player FROM invite_previews);`);
-    if(!this.rows('PRAGMA table_info(prediction_reviews)').some(column=>column.name==='question')){
-      this.sql.exec('ALTER TABLE prediction_reviews ADD COLUMN question TEXT');
-    }
   }
   rows(query,...args){return this.sql.prepare(query).all(...args)}
   run(query,...args){return this.sql.prepare(query).run(...args)}
   participantPreview(slug) {
     return this.rows('SELECT name,slug FROM invite_previews JOIN players ON id=player WHERE slug=? AND admin=0',slug)[0];
-  }
-  async review(player,n,text) {
-    const saved=this.rows('SELECT text FROM squares WHERE author=? AND n=?',player,n)[0];
-    if(typeof text!=='string' || !text.trim() || saved?.text!==text)return deny(409,'La predicció ha canviat.');
-    const hash=await digest(JSON.stringify([reviewModel, instructions, text]));
-    const cached=this.rows('SELECT question AS category,likelihood FROM prediction_reviews WHERE author=? AND n=? AND text_hash=?',player,n,hash)[0];
-    if(cached)return reply(boardFeedback(n,cached.category,cached.likelihood));
-    if(!this.env.OPENAI_API_KEY)return deny(503,'Revisió no disponible.');
-    const id=player+'/'+n+'/'+hash;
-    if(this.reviewRequests.has(id))return (await this.reviewRequests.get(id)).clone();
-    const now=Date.now();
-    let window=this.reviewWindows.get(player);
-    if(!window || window.until<=now){
-      window={count:0,until:now+60000};
-      this.reviewWindows.set(player,window);
-    }
-    if(window.count>=24)return deny(429,'Torna-ho a provar més tard.');
-    window.count++;
-    const request=assessPrediction(text,this.env.OPENAI_API_KEY).then(result=>{
-      this.run(`INSERT OR REPLACE INTO prediction_reviews(author,n,text_hash,ambiguous,likelihood,question)
-        SELECT author,n,?,?,?,? FROM squares WHERE author=? AND n=? AND text=?`,
-        hash,Number(Boolean(result.category)),result.likelihood,result.category,player,n,text);
-      return reply(boardFeedback(n,result.category,result.likelihood));
-    }).catch(()=>deny(503,'Revisió no disponible.')).finally(()=>this.reviewRequests.delete(id));
-    this.reviewRequests.set(id,request);
-    return (await request).clone();
   }
   async session(cookie){
     const session=cookie?.match(/(?:^|;\s*)bingo_session=([a-f0-9]{64})(?:;|$)/)?.[1];
@@ -135,7 +101,6 @@ export class BingoGame {
     }
     const n=body.n, author=body.author;
     if(!write || !Number.isInteger(n) || n<1 || n>9)return deny(400,'Casella no vàlida.');
-    if(path==='/api/review')return phase==='edit'?this.review(me.id,n,body.text):deny(403,'Edició tancada.');
     if(path==='/api/square' && phase==='edit'){
       if(typeof body.text!=='string' || body.text.length>500)return deny(400,'Màxim 500 caràcters.');
       this.run('INSERT INTO squares(author,n,text) VALUES(?,?,?) ON CONFLICT(author,n) DO UPDATE SET text=excluded.text',me.id,n,body.text);

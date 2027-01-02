@@ -11,7 +11,7 @@ export default defineEventHandler(async event => {
       const {player}=await store.session(cookie);
       event.context.poster=pathname==='/' && !player;
       if (player && Date.now()<Date.parse(store.env.EDIT_LOCK)) {
-        event.context.editor={reviewsEnabled:Boolean(store.env.OPENAI_API_KEY),me:player, times:{edit:store.env.EDIT_LOCK},
+        event.context.editor={me:player, times:{edit:store.env.EDIT_LOCK},
           squares:store.rows('SELECT n,text FROM squares WHERE author=? ORDER BY n',player.id)};
       }
     }
