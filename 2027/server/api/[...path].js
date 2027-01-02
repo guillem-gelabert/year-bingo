@@ -1,7 +1,9 @@
 import {deny} from '../../src/game.js';
+const routes=new Set(['/api/admin','/api/join','/api/logout','/api/outcome','/api/players','/api/square','/api/state','/api/vote']);
 export default defineEventHandler(async event=>{
   const req=event.node.req;
   const url=getRequestURL(event,{xForwardedProto:true});
+  if(!routes.has(url.pathname))return deny(404,'Ruta desconeguda.');
   let body;
   if (req.method==='POST') {
     if (req.headers.origin!==url.origin || !req.headers['content-type']?.startsWith('application/json'))
