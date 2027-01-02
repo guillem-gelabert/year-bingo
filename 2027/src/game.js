@@ -1,4 +1,4 @@
-import {assessPrediction, reviewModel} from './prediction-review.js';
+import {assessPrediction, instructions, reviewModel} from './prediction-review.js';
 import { DatabaseSync } from "node:sqlite";
 
 export const headers = {
@@ -47,7 +47,7 @@ export class BingoGame {
   async review(player,n,text) {
     const saved=this.rows('SELECT text FROM squares WHERE author=? AND n=?',player,n)[0];
     if(typeof text!=='string' || !text.trim() || saved?.text!==text)return deny(409,'La predicció ha canviat.');
-    const hash=await digest(reviewModel + '\n' + text);
+    const hash=await digest(JSON.stringify([reviewModel, instructions, text]));
     const cached=this.rows('SELECT ambiguous,likelihood FROM prediction_reviews WHERE author=? AND n=? AND text_hash=?',player,n,hash)[0];
     if(cached)return reply({ambiguous:Boolean(cached.ambiguous),likelihood:cached.likelihood});
     if(!this.env.OPENAI_API_KEY)return deny(503,'Revisió no disponible.');
