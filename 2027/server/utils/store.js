@@ -6,6 +6,7 @@ const dir=process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './da
 if(process.env.RAILWAY_ENVIRONMENT && !process.env.RAILWAY_VOLUME_MOUNT_PATH)throw Error('Persistent volume required');
 mkdirSync(dir,{recursive:true});
 const config={
+  OPENAI_API_KEY:process.env.OPENAI_API_KEY?.trim(),
   ADMIN_KEY:process.env.ADMIN_KEY?.trim(),
   EDIT_LOCK:process.env.EDIT_LOCK || '2027-01-06T00:00:00+01:00',
   VOTE_LOCK:process.env.VOTE_LOCK || '2027-01-10T00:00:00+01:00',
