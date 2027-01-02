@@ -104,6 +104,46 @@ function admin(){
 }
 const pending=new Map();
 let saving=false,saveTimer,failed=false;
+function fitPrediction(field){
+  field.style.removeProperty('font-size');
+  field.style.removeProperty('--ink-leading');
+  field.style.removeProperty('height');
+  delete field.dataset.expanded;
+  if(!field.value || field.scrollHeight<=field.clientHeight)return;
+  const style=getComputedStyle(field);
+  const original=parseFloat(style.fontSize);
+  const lineRatio=parseFloat(style.lineHeight)/original;
+  const minimum=Math.min(original,16);
+  function setSize(px){
+    field.style.fontSize=px+'px';
+    field.style.setProperty('--ink-leading',px*lineRatio+'px');
+  }
+  setSize(minimum);
+  if(field.scrollHeight>field.clientHeight){
+    field.dataset.expanded='';
+    field.style.height=(field.scrollHeight+field.offsetHeight-field.clientHeight)+'px';
+  }else{
+    let low=minimum,high=original;
+    while(high-low>.5){
+      const mid=(low+high)/2;
+      setSize(mid);
+      if(field.scrollHeight<=field.clientHeight)low=mid;
+      else high=mid;
+    }
+    setSize(low);
+  }
+  field.scrollTop=0;
+}
+function fitEditor(){
+  const grid=paper.querySelector('.entry-grid');
+  const fitAll=()=>grid.querySelectorAll('textarea').forEach(fitPrediction);
+  fitAll();
+  document.fonts.ready.then(fitAll);
+  let width=grid.clientWidth;
+  new ResizeObserver(()=>{
+    if(grid.clientWidth!==width){width=grid.clientWidth;fitAll()}
+  }).observe(grid);
+}
 function saveStatus(){
   const label=document.querySelector('#saved');
   if(!label)return;
@@ -126,6 +166,7 @@ async function flush(){
 window.addEventListener('beforeunload',e=>{if(pending.size){e.preventDefault();e.returnValue=''}});
 paper.addEventListener('input',e=>{
   if(e.target.matches('textarea[data-n]')){
+    fitPrediction(e.target);
     pending.set(Number(e.target.dataset.n),e.target.value);failed=false;saveStatus();clearTimeout(saveTimer);saveTimer=setTimeout(flush,300);
   }
 });
@@ -150,7 +191,7 @@ async function boot(){
     const preview=location.pathname.split('/')[2];
     if(token){await api('join',{token,preview});location.replace('/joc');return}
   }
-  if(paper.querySelector('.editor-sheet')){saveStatus();clock();return}
+  if(paper.querySelector('.editor-sheet')){fitEditor();saveStatus();clock();return}
   if(document.querySelector('#rules-copy')){
     try{game=await api('state')}catch{return}
     paper.querySelector('footer').outerHTML=footer();return;
