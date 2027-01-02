@@ -134,6 +134,12 @@ function fitPrediction(field){
   }
   field.scrollTop=0;
 }
+// Fit after a pause so measuring wrapped lines never blocks a keystroke.
+const fitTimers=new WeakMap();
+function scheduleFit(field){
+  clearTimeout(fitTimers.get(field));
+  fitTimers.set(field,setTimeout(()=>fitPrediction(field),200));
+}
 function fitEditor(){
   const grid=paper.querySelector('.entry-grid');
   const fitAll=()=>grid.querySelectorAll('textarea').forEach(fitPrediction);
@@ -166,11 +172,11 @@ async function flush(){
 window.addEventListener('beforeunload',e=>{if(pending.size){e.preventDefault();e.returnValue=''}});
 paper.addEventListener('input',e=>{
   if(e.target.matches('textarea[data-n]')){
-    fitPrediction(e.target);
+    scheduleFit(e.target);
     pending.set(Number(e.target.dataset.n),e.target.value);failed=false;saveStatus();clearTimeout(saveTimer);saveTimer=setTimeout(flush,300);
   }
 });
-paper.addEventListener('focusout',e=>{if(e.target.matches('textarea[data-n]'))void flush()});
+paper.addEventListener('focusout',e=>{if(pending.size && e.target.matches('textarea[data-n]'))void flush()});
 function paint(content){paper.innerHTML=content+footer();saveStatus();clock()}
 function clock(){
   clearTimeout(timer);

@@ -8,7 +8,7 @@ defineProps({state:{type:Object,required:true}})
         <img class="edition-art" srcset="/art/private-edition-small.webp 150w, /art/private-edition.webp 316w" sizes="(max-width: 760px) 50px, min(22vw, 316px)" src="/art/private-edition.webp" width="316" height="767" alt="">
         <span class="edition-caption" lang="es">HAGÁN<br>JUEGO</span>
       </div>
-      <div class="deadline"><b>Temps per editar</b><output :data-clock="state.times.edit"></output></div>
+      <div class="deadline"><b class="desktop-deadline">Temps per editar</b><span class="mobile-deadline">temps restant per editar: </span><output :data-clock="state.times.edit"></output></div>
       <b class="imprint">2027.bingo</b>
     </aside>
     <section class="editor-ticket">

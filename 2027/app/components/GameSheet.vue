@@ -11,7 +11,7 @@ useHead({
   <div>
     <PrintFilter />
     <a class="skip" href="#paper">Salta al contingut</a>
-    <main id="paper" tabindex="-1" :class="{'admin-page':admin,'rules-page':rules}">
+    <main id="paper" tabindex="-1" :class="{'admin-page':admin,'rules-page':rules,'editor-page':editor && !rules && !admin}">
       <template v-if="rules">
         <RulesCopy />
         <footer class="foot"><a href="/?portada">2027.bingo</a><a href="/joc">La partida</a></footer>
@@ -23,6 +23,6 @@ useHead({
       <p v-else>Carregant el cartó…</p>
     </main>
     <div id="notice" role="status" aria-live="polite"></div>
-    <AdminPrintLayer v-if="admin" />
+    <AdminPrintLayer v-if="admin || (editor && !rules)" />
   </div>
 </template>
