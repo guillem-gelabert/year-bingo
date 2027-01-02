@@ -44,7 +44,7 @@
 .editor-title h1 .display-ink { white-space: nowrap; transform: translateY(.055em) scale(.75, 1.20); }
 .editor-head .hall-mark { width: 100%; height: auto; padding-left: 1.05cqw; border-left: var(--rule); }
 .byline { display: flex; align-items: baseline; gap: .7cqw; margin: .6cqw 0 0; font-size: 6.6cqw; }
-.signature-line { flex: 1; min-width: 0; border-bottom: .105em dotted; line-height: .84; padding-left: .35em; }
+.signature-line { flex: 1; min-width: 0; line-height: .84; padding-left: .35em; }
 .byline .signed-name { vertical-align: baseline; }
 .entry-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); border-left: var(--rule); border-top: var(--rule); margin: .7cqw .7cqw 0; }
 .entry { display: flex; flex-direction: column; min-width: 0; height: 15.0cqw; padding: .4cqw 1.3cqw 1.05cqw; border-right: var(--rule); border-bottom: var(--rule); cursor: text; }
